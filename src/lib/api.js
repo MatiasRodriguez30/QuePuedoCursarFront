@@ -12,7 +12,7 @@
 // entorno VITE_API_URL (build time) > default hardcodeado.
 // ─────────────────────────────────────────────────────────────────────────
 
-const DEFAULT_API_BASE = import.meta.env.VITE_API_URL || 'https://quepuedocursar.takana.online'
+const DEFAULT_API_BASE = import.meta.env.VITE_API_URL || 'https://quepuedocursar.matidevs.site'
 const STORAGE_KEY = 'qpc_api_base'
 const TOKEN_KEY = 'qpc_token'
 
