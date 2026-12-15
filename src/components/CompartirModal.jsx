@@ -11,6 +11,7 @@ export default function CompartirModal({
   showConfirm,
 }) {
   const [config, setConfig] = useState(null)
+  const [nombreInput, setNombreInput] = useState('')
   const [cargando, setCargando] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [copiado, setCopiado] = useState(false)
@@ -36,6 +37,7 @@ export default function CompartirModal({
       .then(data => {
         if (!cancelado) {
           setConfig(data)
+          setNombreInput(data.nombre || '')
           setCargando(false)
         }
       })
@@ -95,6 +97,26 @@ export default function CompartirModal({
       showToast?.('Carrera pública actualizada', 'success')
     } catch (err) {
       setError(err.message || 'No se pudo cambiar la carrera')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  async function handleGuardarNombre(e) {
+    e.preventDefault()
+    if (!config || guardando) return
+    setGuardando(true)
+    setError(null)
+    try {
+      const actualizado = await apiRequest('/perfil-publico/mio', {
+        method: 'PUT',
+        body: JSON.stringify({ nombre: nombreInput.trim() }),
+      })
+      setConfig(actualizado)
+      setNombreInput(actualizado.nombre || '')
+      showToast?.('Nombre público actualizado', 'success')
+    } catch (err) {
+      setError(err.message || 'No se pudo actualizar el nombre')
     } finally {
       setGuardando(false)
     }
@@ -215,6 +237,35 @@ export default function CompartirModal({
               </button>
             </div>
 
+            {/* Nombre visible en el perfil público */}
+            <form onSubmit={handleGuardarNombre} className="space-y-1">
+              <label
+                htmlFor="compartir-nombre-input"
+                className="block text-[10px] font-mono font-bold uppercase text-[#52525b]"
+              >
+                Nombre visible en el link público
+              </label>
+              <div className="flex items-stretch gap-1.5">
+                <input
+                  id="compartir-nombre-input"
+                  type="text"
+                  maxLength={40}
+                  value={nombreInput}
+                  disabled={guardando}
+                  onChange={e => setNombreInput(e.target.value)}
+                  placeholder={config?.apodo || 'Tu nombre (ej. Matías)'}
+                  className="flex-1 min-w-0 bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-2.5 py-1.5 text-xs font-mono font-bold text-[#111111] focus:outline-none focus:bg-[#fef08a]"
+                />
+                <button
+                  type="submit"
+                  disabled={guardando || nombreInput.trim() === (config?.nombre || '')}
+                  className="px-3 py-1.5 bg-white hover:bg-[#ccff00] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[11px] font-mono font-bold uppercase cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                >
+                  Guardar
+                </button>
+              </div>
+            </form>
+
             {/* Selector de carrera */}
             {carreras.length > 1 && (
               <div className="space-y-1">
@@ -305,7 +356,7 @@ export default function CompartirModal({
             )}
 
             <p className="text-[10px] font-mono text-[#71717a] border-t border-[#111111]/20 pt-2.5">
-              Solo se muestra tu apodo (<strong>{config?.apodo || 'Cobayo'}</strong>) y el estado de tus materias. Tu email, agenda y grupo siguen siendo privados.
+              Solo se muestra el nombre elegido (<strong>{config?.nombre || config?.apodo || 'Cobayo'}</strong>) y el estado de tus materias. Tu email, agenda y grupo siguen siendo privados.
             </p>
           </div>
         )}
