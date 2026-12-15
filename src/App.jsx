@@ -5,6 +5,8 @@ import ConfirmDialog from './components/ConfirmDialog'
 import GrupoModal from './components/GrupoModal'
 import RankingModal from './components/RankingModal'
 import PerfilModal from './components/PerfilModal'
+import CompartirModal from './components/CompartirModal'
+import PerfilPublicoScreen from './components/PerfilPublicoScreen'
 import SelloLogroContainer from './components/SelloLogroContainer'
 import LoginScreen from './components/LoginScreen'
 import ResetPasswordScreen from './components/ResetPasswordScreen'
@@ -23,12 +25,39 @@ const CaminoSurface = lazy(() => import('./tabs/CaminoSurface'))
 const AgendaTab = lazy(() => import('./tabs/AgendaTab'))
 const AdminTab = lazy(() => import('./tabs/AdminTab'))
 
+function extraerCodigoPublico() {
+  const pathMatch = window.location.pathname.match(/^\/p\/([a-zA-Z0-9_-]{3,16})\/?$/)
+  if (pathMatch) return pathMatch[1]
+  const queryCode = new URLSearchParams(window.location.search).get('p')
+  if (queryCode && /^[a-zA-Z0-9_-]{3,16}$/.test(queryCode)) return queryCode
+  return null
+}
+
 export default function App() {
+  const [codigoPublico, setCodigoPublico] = useState(extraerCodigoPublico)
+
+  if (codigoPublico) {
+    return (
+      <PerfilPublicoScreen
+        codigo={codigoPublico}
+        onIrALaApp={() => {
+          window.history.pushState({}, '', '/')
+          setCodigoPublico(null)
+        }}
+      />
+    )
+  }
+
+  return <AppPrivada />
+}
+
+function AppPrivada() {
   const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.search).get('reset'))
   const [currentSurface, setCurrentSurface] = useState('hoy')
   const [targetMateriaId, setTargetMateriaId] = useState(null)
   const [adminOpen, setAdminOpen] = useState(false)
   const [grupoModalOpen, setGrupoModalOpen] = useState(false)
+  const [compartirModalOpen, setCompartirModalOpen] = useState(false)
   const [rankingModalOpen, setRankingModalOpen] = useState(false)
   const [perfilModalOpen, setPerfilModalOpen] = useState(false)
   const [perfilUsuarioId, setPerfilUsuarioId] = useState(null)
@@ -130,6 +159,7 @@ export default function App() {
       grupo={grupo}
       gruposDisponibles={gruposDisponibles}
       onOpenGrupo={() => setGrupoModalOpen(true)}
+      onOpenCompartir={() => setCompartirModalOpen(true)}
       detailSheetOpen={currentSurface === 'carrera' && Boolean(targetMateriaId)}
     >
       {loading && (
@@ -251,6 +281,14 @@ export default function App() {
         isOpen={rankingModalOpen}
         onClose={() => setRankingModalOpen(false)}
         usuario={usuario}
+      />
+      <CompartirModal
+        isOpen={compartirModalOpen}
+        onClose={() => setCompartirModalOpen(false)}
+        carreras={ctx.carreras}
+        carreraActivaId={carreraId}
+        showToast={showToast}
+        showConfirm={showConfirm}
       />
     </Shell>
   )

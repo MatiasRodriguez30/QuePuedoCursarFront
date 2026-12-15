@@ -6,6 +6,7 @@ import {
   LogOut,
   Route,
   Settings,
+  Share2,
   User,
   Users
 } from 'lucide-react'
@@ -70,6 +71,7 @@ export default function Shell({
   onOpenAdmin,
   grupo = null,
   onOpenGrupo,
+  onOpenCompartir,
   gruposDisponibles = true,
   detailSheetOpen = false,
   children,
@@ -200,6 +202,20 @@ export default function Shell({
                           Sin grupo
                         </span>
                       )}
+                    </button>
+                  )}
+
+                  {onOpenCompartir && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false)
+                        onOpenCompartir()
+                      }}
+                      className="w-full flex items-center gap-2 px-2.5 py-2 text-left text-xs font-bold uppercase font-mono text-[#111111] hover:bg-[#ccff00] hover:border hover:border-[#111111] cursor-pointer transition-colors"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-[#111111] flex-shrink-0" aria-hidden="true" />
+                      <span className="truncate">Compartir progreso</span>
                     </button>
                   )}
 
